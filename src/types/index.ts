@@ -6,7 +6,15 @@ export interface ArrayElement {
   state: ElementState;
 }
 
-export type AlgorithmType = 'Bubble Sort' | 'Quick Sort' | 'Merge Sort';
+export type AlgorithmType = 
+  | 'Bubble Sort' 
+  | 'Quick Sort' 
+  | 'Merge Sort'
+  | 'Selection Sort'
+  | 'Insertion Sort'
+  | 'Heap Sort'
+  | 'Shell Sort'
+  | 'Radix Sort';
 
 export interface VisualizerState {
   array: ArrayElement[];
