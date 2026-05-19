@@ -7,9 +7,11 @@ import { Code2 } from 'lucide-react';
 interface PseudoCodeProps {
   algorithm: AlgorithmType;
   activeLine: number | null;
+  variables: Record<string, string | number>;
+  description?: string;
 }
 
-export const PseudoCode = ({ algorithm, activeLine }: PseudoCodeProps) => {
+export const PseudoCode = ({ algorithm, activeLine, variables, description }: PseudoCodeProps) => {
   const [language, setLanguage] = useState<CodeLanguage>('Python');
   const codeLines = pseudoCodes[language][algorithm];
   const languages: CodeLanguage[] = ['C', 'C++', 'Python', 'Java'];
@@ -59,6 +61,26 @@ export const PseudoCode = ({ algorithm, activeLine }: PseudoCodeProps) => {
           );
         })}
       </div>
+
+      {Object.keys(variables).length > 0 && (
+        <div className="mt-2 p-2 bg-black/40 border border-white/5 rounded-lg flex flex-wrap gap-4 items-center">
+          <span className="text-textMain/50 text-[10px] uppercase tracking-wider font-bold">Variables</span>
+          {Object.entries(variables).map(([key, val]) => (
+            <div key={key} className="flex items-center gap-1">
+              <span className="text-secondary">{key}</span>
+              <span className="text-white/40">=</span>
+              <span className="text-primary font-bold">{val}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {description && (
+        <div className="mt-2 p-3 bg-primary/10 border border-primary/20 rounded-lg text-sm text-primary/90 font-bold leading-relaxed">
+          <span className="opacity-70 mr-2">📝 說明：</span>
+          {description}
+        </div>
+      )}
     </div>
   );
 };

@@ -1,28 +1,34 @@
 class AudioEngine {
   private ctx: AudioContext | null = null;
   private compressor: DynamicsCompressorNode | null = null;
+  private masterGain: GainNode | null = null;
   private isMuted: boolean = false;
   
-  // 頻率映射範圍 (200Hz - 1000Hz 是排序視覺化中最經典且舒適的範圍)
-  private minFreq = 200; // 低頻 G3 附近，聽感沉穩
-  private maxFreq = 1000; // 高頻 B5 附近，清脆而不刺耳
+  // 參考 "15 Sorting Algorithms in 6 Minutes" 的經典設定
+  // 頻率範圍約在 120Hz 到 1200Hz 之間
+  private minFreq = 120;
+  private maxFreq = 1200;
   
   public init() {
     if (!this.ctx) {
       const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
       this.ctx = new AudioContext();
       
-      // 加入壓縮器 (Compressor)，防止聲音疊加時產生爆音 (Clipping)
       this.compressor = this.ctx.createDynamicsCompressor();
-      this.compressor.threshold.setValueAtTime(-20, this.ctx.currentTime);
-      this.compressor.knee.setValueAtTime(10, this.ctx.currentTime);
-      this.compressor.ratio.setValueAtTime(12, this.ctx.currentTime);
-      this.compressor.attack.setValueAtTime(0, this.ctx.currentTime);
+      // 將 Threshold 調高一點，避免極端壓縮造成的失真
+      this.compressor.threshold.setValueAtTime(-15, this.ctx.currentTime);
+      this.compressor.knee.setValueAtTime(20, this.ctx.currentTime);
+      this.compressor.ratio.setValueAtTime(8, this.ctx.currentTime);
+      this.compressor.attack.setValueAtTime(0.005, this.ctx.currentTime);
       this.compressor.release.setValueAtTime(0.1, this.ctx.currentTime);
+
+      this.masterGain = this.ctx.createGain();
+      // 降低主音量至安全範圍，避免總輸出超過 1.0 導致硬削峰
+      this.masterGain.gain.setValueAtTime(0.4, this.ctx.currentTime);
       
+      this.masterGain.connect(this.compressor);
       this.compressor.connect(this.ctx.destination);
     }
-    // 瀏覽器安全機制，需要互動後才能發聲
     if (this.ctx.state === 'suspended') {
       this.ctx.resume();
     }
@@ -41,42 +47,61 @@ class AudioEngine {
     return this.isMuted;
   }
 
-  // 將數值 (10 - 100) 映射到頻率對數曲線上 (更符合人耳聽覺)
   private getFreq(value: number) {
     const minVal = 10;
     const maxVal = 100;
-    // 使用指數映射會比線性映射聽起來更自然
     const ratio = (value - minVal) / (maxVal - minVal);
-    // return this.minFreq + ratio * (this.maxFreq - this.minFreq); // 線性
-    return this.minFreq * Math.pow(this.maxFreq / this.minFreq, ratio); // 指數
+    // 指數映射
+    return this.minFreq * Math.pow(this.maxFreq / this.minFreq, ratio); 
   }
 
-  public playTone(value: number) {
+  // 加入 state 參數，依據不同操作發出不同聲音
+  public playTone(value: number, state: 'comparing' | 'swapping' | 'pivot' | 'default' = 'comparing') {
     if (this.isMuted) return;
     this.init();
-    if (!this.ctx || !this.compressor) return;
+    if (!this.ctx || !this.masterGain) return;
 
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
 
-    // 不同的波形有不同的音色 (sine, square, sawtooth, triangle)
-    osc.type = 'triangle'; // 柔和的波形，適合多頻率疊加
-    osc.frequency.value = this.getFreq(value);
+    // 依據操作狀態選擇不同的波形，應要求改為較圓潤的聲音
+    if (state === 'swapping') {
+      osc.type = 'triangle'; // 將 sawtooth 改為 triangle 讓聲音變圓潤
+    } else if (state === 'pivot') {
+      osc.type = 'sine'; // 將 square 改為 sine 讓聲音變圓潤
+    } else {
+      osc.type = 'sine'; // 將 triangle 改為 sine 讓聲音變更圓潤
+    }
+
+    osc.frequency.setValueAtTime(this.getFreq(value), this.ctx.currentTime);
 
     osc.connect(gain);
-    gain.connect(this.compressor);
+    gain.connect(this.masterGain);
 
-    // Attack (淡入)
-    gain.gain.setValueAtTime(0, this.ctx.currentTime);
-    // 音量調回 0.1，並依靠壓縮器防爆音
-    gain.gain.linearRampToValueAtTime(0.1, this.ctx.currentTime + 0.005);
+    // 加一點微小的延遲，確保 Web Audio API 排程更穩定
+    const now = this.ctx.currentTime + 0.005;
+
+    // 將單一音量調降至安全值
+    const maxGain = state === 'swapping' ? 0.15 : 0.08;
+
+    // Attack (平滑淡入)
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.setTargetAtTime(maxGain, now, 0.005);
     
-    // Decay/Release (淡出)，聲音縮短至 0.04 秒，避免在極速狀態下過度殘響疊加
-    const duration = 0.04;
-    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+    // Decay/Release (平滑淡出)
+    const duration = state === 'swapping' ? 0.06 : 0.03;
+    gain.gain.setTargetAtTime(0.0001, now + duration, 0.02);
 
-    osc.start(this.ctx.currentTime);
-    osc.stop(this.ctx.currentTime + duration);
+    osc.start(now);
+    // 放寬 stop 的時間，確保音量真的降到 0，避免爆音或卡頓
+    const stopTime = now + duration + 0.1;
+    osc.stop(stopTime);
+
+    // 播放完畢後斷開連接，幫助瀏覽器進行垃圾回收，避免累積導致效能卡頓
+    osc.onended = () => {
+      osc.disconnect();
+      gain.disconnect();
+    };
   }
 }
 

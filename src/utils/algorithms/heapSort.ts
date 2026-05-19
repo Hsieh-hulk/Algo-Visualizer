@@ -1,126 +1,124 @@
-import type { ArrayElement } from '../../types';
-import type { Dispatch, SetStateAction } from 'react';
-import { sleep } from '../helpers';
+import type { ArrayElement, Frame } from '../../types';
 
-// 堆積排序動畫實作
-export const heapSort = async (
-  array: ArrayElement[],
-  setArray: Dispatch<SetStateAction<ArrayElement[]>>,
-  speed: number,
-  checkIsSorting: () => boolean,
-  setActiveLine: Dispatch<SetStateAction<number | null>>
-) => {
-  const arr = [...array];
+// 堆積排序 - 產生歷史影格 (Tape Pattern)
+export const heapSort = (initialArray: ArrayElement[]): Frame[] => {
+  const frames: Frame[] = [];
+  const arr = initialArray.map(item => ({ ...item }));
   const n = arr.length;
 
+  // 紀錄當前影格的內部函數，支援變數傳遞
+  const pushFrame = (activeLine: number | null, variables?: Record<string, string | number>) => {
+    frames.push({
+      array: arr.map(item => ({ ...item })),
+      activeLine,
+      variables
+    });
+  };
+
   // 調整為最大堆積 (Max Heap)
-  const heapify = async (n: number, i: number) => {
-    if (!checkIsSorting()) return;
-    
-    setActiveLine(6);
-    await sleep(speed / 4);
+  const heapify = (n: number, i: number) => {
+    pushFrame(6, { n, i });
 
-    setActiveLine(7);
-    let largest = i;
-    await sleep(speed / 4);
+    pushFrame(7, { n, i });
+    let largest = i; // 初始化最大值為根節點
 
-    setActiveLine(8);
+    pushFrame(8, { n, i, largest });
     const left = 2 * i + 1;
     const right = 2 * i + 2;
-    await sleep(speed / 4);
 
-    setActiveLine(9);
-    await sleep(speed / 4);
+    pushFrame(9, { n, i, largest, left, right });
     if (left < n) {
+      // 標記左子節點與目前最大節點進行比較
       arr[left].state = 'comparing';
       arr[largest].state = 'comparing';
-      setArray([...arr]);
-      await sleep(speed / 2);
+      pushFrame(null, { n, i, largest, left, right, 'arr[left]': arr[left].value, 'arr[largest]': arr[largest].value });
+      
       if (arr[left].value > arr[largest].value) {
-        setActiveLine(10);
+        pushFrame(10, { n, i, largest: left, left, right });
         largest = left;
-        await sleep(speed / 4);
       }
+      // 恢復預設狀態
       arr[left].state = 'default';
       arr[largest].state = 'default';
     }
 
-    setActiveLine(11);
-    await sleep(speed / 4);
+    pushFrame(11, { n, i, largest, left, right });
     if (right < n) {
+      // 標記右子節點與目前最大節點進行比較
       arr[right].state = 'comparing';
       arr[largest].state = 'comparing';
-      setArray([...arr]);
-      await sleep(speed / 2);
+      pushFrame(null, { n, i, largest, left, right, 'arr[right]': arr[right].value, 'arr[largest]': arr[largest].value });
+      
       if (arr[right].value > arr[largest].value) {
-        setActiveLine(12);
+        pushFrame(12, { n, i, largest: right, left, right });
         largest = right;
-        await sleep(speed / 4);
       }
+      // 恢復預設狀態
       arr[right].state = 'default';
       arr[largest].state = 'default';
     }
 
-    setActiveLine(13);
-    await sleep(speed / 4);
+    pushFrame(13, { n, i, largest });
     if (largest !== i) {
-      setActiveLine(14);
+      pushFrame(14, { n, i, largest });
+      
+      // 準備交換根節點與最大節點
       arr[i].state = 'swapping';
       arr[largest].state = 'swapping';
-      setArray([...arr]);
-      await sleep(speed);
+      pushFrame(null, { n, i, largest });
 
+      // 交換元素
       const temp = arr[i];
       arr[i] = arr[largest];
       arr[largest] = temp;
 
+      // 交換完成，恢復預設狀態
       arr[i].state = 'default';
       arr[largest].state = 'default';
-      setArray([...arr]);
+      pushFrame(null, { n, i, largest });
 
-      setActiveLine(15);
-      await sleep(speed / 4);
-      await heapify(n, largest);
+      pushFrame(15, { n, i, largest });
+      // 遞迴調整受影響的子樹
+      heapify(n, largest);
     }
   };
 
-  setActiveLine(1);
-  await sleep(speed / 4);
+  pushFrame(1, { n });
 
-  setActiveLine(2);
-  // 建立最大堆積
+  pushFrame(2, { n });
+  // 從最後一個非葉子節點開始建立最大堆積
   for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
-    if (!checkIsSorting()) return;
-    await heapify(n, i);
+    heapify(n, i);
   }
 
   // 逐一取出最大值並放入陣列尾端
   for (let i = n - 1; i > 0; i--) {
-    if (!checkIsSorting()) return;
+    pushFrame(3, { i, n });
 
-    setActiveLine(3);
-    await sleep(speed / 4);
-
-    setActiveLine(4);
+    pushFrame(4, { i, n });
+    
+    // 將目前根節點（最大值）與未排序區間的最後一個元素交換
     arr[0].state = 'swapping';
     arr[i].state = 'swapping';
-    setArray([...arr]);
-    await sleep(speed);
+    pushFrame(null, { i, n });
 
     const temp = arr[0];
     arr[0] = arr[i];
     arr[i] = temp;
 
+    // 交換後，最大的元素已到正確位置，標記為已排序
     arr[i].state = 'sorted';
     arr[0].state = 'default';
-    setArray([...arr]);
-    await sleep(speed);
+    pushFrame(null, { i, n });
 
-    setActiveLine(5);
-    await heapify(i, 0);
+    pushFrame(5, { i, n });
+    // 重新調整剩餘元素為最大堆積
+    heapify(i, 0);
   }
 
   // 將最後一個元素標記為已排序
   if (n > 0) arr[0].state = 'sorted';
-  setArray([...arr]);
+  pushFrame(null);
+
+  return frames;
 };

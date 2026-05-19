@@ -6,3 +6,5 @@ export { insertionSort } from './insertionSort';
 export { heapSort } from './heapSort';
 export { shellSort } from './shellSort';
 export { radixSort } from './radixSort';
+export { linearSearch } from './linearSearch';
+export { binarySearch } from './binarySearch';

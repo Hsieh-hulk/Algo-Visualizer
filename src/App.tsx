@@ -1,6 +1,7 @@
 import { Header } from './components/Header';
 import { ControlPanel } from './components/ControlPanel';
 import { VisualizerCanvas } from './components/VisualizerCanvas';
+import { GridCanvas } from './components/GridCanvas';
 import { useVisualizer } from './hooks/useVisualizer';
 
 import { PseudoCode } from './components/PseudoCode';
@@ -27,15 +28,27 @@ function App() {
           <div className="w-full xl:w-[500px] xl:flex-shrink-0 flex flex-col min-h-[300px] xl:min-h-0">
             <PseudoCode 
               algorithm={visualizerState.algorithm} 
-              activeLine={visualizerState.activeLine} 
+              activeLine={visualizerState.activeLine}
+              variables={visualizerState.variables}
+              description={visualizerState.frames[visualizerState.currentFrameIndex]?.description}
             />
           </div>
           
           <div className="flex-1 flex flex-col min-h-[400px] xl:min-h-0">
-            <VisualizerCanvas 
-              array={visualizerState.array} 
-              algorithm={visualizerState.algorithm}
-            />
+            {visualizerState.isPathfinding ? (
+              <GridCanvas 
+                grid={visualizerState.grid}
+                setGrid={visualizerState.setGrid}
+                isSorting={visualizerState.isSorting}
+                framesLength={visualizerState.frames.length}
+              />
+            ) : (
+              <VisualizerCanvas 
+                array={visualizerState.array} 
+                algorithm={visualizerState.algorithm}
+                variables={visualizerState.variables}
+              />
+            )}
           </div>
         </div>
       </main>

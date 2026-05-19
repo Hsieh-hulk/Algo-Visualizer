@@ -154,6 +154,51 @@ const cCode: Record<AlgorithmType, PseudoCodeLine[]> = {
     { "step": null, "code": "    }" },
     { "step": 15, "code": "    for (int i = 0; i < n; i++) arr[i] = output[i];" },
     { "step": null, "code": "}" }
+  ],
+  "Linear Search": [
+    { "step": null, "code": "int linearSearch(int arr[], int n, int target) {" },
+    { "step": 1, "code": "    // scan every element" },
+    { "step": 2, "code": "    for (int i = 0; i < n; i++) {" },
+    { "step": 3, "code": "        if (arr[i] == target)" },
+    { "step": 4, "code": "            return i;  // FOUND" },
+    { "step": null, "code": "    }" },
+    { "step": 5, "code": "    return -1; // NOT FOUND" },
+    { "step": null, "code": "}" }
+  ],
+  "Binary Search": [
+    { "step": null, "code": "// Array must be SORTED first" },
+    { "step": 1, "code": "int binarySearch(int arr[], int n, int target) {" },
+    { "step": 2, "code": "    int low = 0, high = n - 1;" },
+    { "step": 3, "code": "    while (low <= high) {" },
+    { "step": null, "code": "        int mid = low + (high - low) / 2;" },
+    { "step": 4, "code": "        if (arr[mid] == target) return mid;" },
+    { "step": 5, "code": "        else if (arr[mid] < target) low = mid + 1;" },
+    { "step": 6, "code": "        else high = mid - 1;" },
+    { "step": null, "code": "    }" },
+    { "step": 7, "code": "    return -1; // NOT FOUND" },
+    { "step": null, "code": "}" }
+  ],
+  "BFS": [
+    { "step": 1, "code": "queue.push(start);" },
+    { "step": 2, "code": "while (!queue.empty()) {" },
+    { "step": 3, "code": "    if (current == end) return path;" },
+    { "step": 4, "code": "    // mark path" },
+    { "step": 5, "code": "    queue.push(valid_neighbors);" },
+    { "step": null, "code": "}" }
+  ],
+  "DFS": [
+    { "step": 1, "code": "stack.push(start);" },
+    { "step": 2, "code": "while (!stack.empty()) {" },
+    { "step": 3, "code": "    if (current == end) return path;" },
+    { "step": 4, "code": "    // mark path" },
+    { "step": 5, "code": "    stack.push(valid_neighbors);" },
+    { "step": null, "code": "}" }
+  ],
+  "Dijkstra": [
+    { "step": 1, "code": "// Coming soon" }
+  ],
+  "A*": [
+    { "step": 1, "code": "// Coming soon" }
   ]
 };
 
@@ -304,6 +349,51 @@ const cppCode: Record<AlgorithmType, PseudoCodeLine[]> = {
     { "step": null, "code": "    }" },
     { "step": 15, "code": "    for (int i = 0; i < n; i++) arr[i] = output[i];" },
     { "step": null, "code": "}" }
+  ],
+  "Linear Search": [
+    { "step": null, "code": "int linearSearch(int arr[], int n, int target) {" },
+    { "step": 1, "code": "    // scan every element" },
+    { "step": 2, "code": "    for (int i = 0; i < n; i++) {" },
+    { "step": 3, "code": "        if (arr[i] == target)" },
+    { "step": 4, "code": "            return i;  // FOUND" },
+    { "step": null, "code": "    }" },
+    { "step": 5, "code": "    return -1; // NOT FOUND" },
+    { "step": null, "code": "}" }
+  ],
+  "Binary Search": [
+    { "step": null, "code": "// Array must be SORTED first" },
+    { "step": 1, "code": "int binarySearch(int arr[], int n, int target) {" },
+    { "step": 2, "code": "    int low = 0, high = n - 1;" },
+    { "step": 3, "code": "    while (low <= high) {" },
+    { "step": null, "code": "        int mid = low + (high - low) / 2;" },
+    { "step": 4, "code": "        if (arr[mid] == target) return mid;" },
+    { "step": 5, "code": "        else if (arr[mid] < target) low = mid + 1;" },
+    { "step": 6, "code": "        else high = mid - 1;" },
+    { "step": null, "code": "    }" },
+    { "step": 7, "code": "    return -1; // NOT FOUND" },
+    { "step": null, "code": "}" }
+  ],
+  "BFS": [
+    { "step": 1, "code": "queue.push(start);" },
+    { "step": 2, "code": "while (!queue.empty()) {" },
+    { "step": 3, "code": "    if (current == end) return path;" },
+    { "step": 4, "code": "    // mark path" },
+    { "step": 5, "code": "    queue.push(valid_neighbors);" },
+    { "step": null, "code": "}" }
+  ],
+  "DFS": [
+    { "step": 1, "code": "stack.push(start);" },
+    { "step": 2, "code": "while (!stack.empty()) {" },
+    { "step": 3, "code": "    if (current == end) return path;" },
+    { "step": 4, "code": "    // mark path" },
+    { "step": 5, "code": "    stack.push(valid_neighbors);" },
+    { "step": null, "code": "}" }
+  ],
+  "Dijkstra": [
+    { "step": 1, "code": "// Coming soon" }
+  ],
+  "A*": [
+    { "step": 1, "code": "// Coming soon" }
   ]
 };
 
@@ -454,6 +544,51 @@ const javaCode: Record<AlgorithmType, PseudoCodeLine[]> = {
     { "step": null, "code": "    }" },
     { "step": 15, "code": "    for (int i = 0; i < n; i++) arr[i] = output[i];" },
     { "step": null, "code": "}" }
+  ],
+  "Linear Search": [
+    { "step": null, "code": "int linearSearch(int[] arr, int n, int target) {" },
+    { "step": 1, "code": "    // scan every element" },
+    { "step": 2, "code": "    for (int i = 0; i < n; i++) {" },
+    { "step": 3, "code": "        if (arr[i] == target)" },
+    { "step": 4, "code": "            return i;  // FOUND" },
+    { "step": null, "code": "    }" },
+    { "step": 5, "code": "    return -1; // NOT FOUND" },
+    { "step": null, "code": "}" }
+  ],
+  "Binary Search": [
+    { "step": null, "code": "// Array must be SORTED first" },
+    { "step": 1, "code": "int binarySearch(int[] arr, int n, int target) {" },
+    { "step": 2, "code": "    int low = 0, high = n - 1;" },
+    { "step": 3, "code": "    while (low <= high) {" },
+    { "step": null, "code": "        int mid = low + (high - low) / 2;" },
+    { "step": 4, "code": "        if (arr[mid] == target) return mid;" },
+    { "step": 5, "code": "        else if (arr[mid] < target) low = mid + 1;" },
+    { "step": 6, "code": "        else high = mid - 1;" },
+    { "step": null, "code": "    }" },
+    { "step": 7, "code": "    return -1; // NOT FOUND" },
+    { "step": null, "code": "}" }
+  ],
+  "BFS": [
+    { "step": 1, "code": "queue.add(start);" },
+    { "step": 2, "code": "while (!queue.isEmpty()) {" },
+    { "step": 3, "code": "    if (current == end) return path;" },
+    { "step": 4, "code": "    // mark path" },
+    { "step": 5, "code": "    queue.add(valid_neighbors);" },
+    { "step": null, "code": "}" }
+  ],
+  "DFS": [
+    { "step": 1, "code": "stack.push(start);" },
+    { "step": 2, "code": "while (!stack.isEmpty()) {" },
+    { "step": 3, "code": "    if (current == end) return path;" },
+    { "step": 4, "code": "    // mark path" },
+    { "step": 5, "code": "    stack.push(valid_neighbors);" },
+    { "step": null, "code": "}" }
+  ],
+  "Dijkstra": [
+    { "step": 1, "code": "// Coming soon" }
+  ],
+  "A*": [
+    { "step": 1, "code": "// Coming soon" }
   ]
 };
 
@@ -577,6 +712,45 @@ const pythonCode: Record<AlgorithmType, PseudoCodeLine[]> = {
     { "step": 13, "code": "        output[count[(arr[i] // exp) % 10] - 1] = arr[i]" },
     { "step": 14, "code": "        count[(arr[i] // exp) % 10] -= 1" },
     { "step": 15, "code": "    arr[:] = output" }
+  ],
+  "Linear Search": [
+    { "step": null, "code": "def linearSearch(arr, target):" },
+    { "step": 1, "code": "    # scan every element" },
+    { "step": 2, "code": "    for i in range(len(arr)):" },
+    { "step": 3, "code": "        if arr[i] == target:" },
+    { "step": 4, "code": "            return i  # FOUND" },
+    { "step": 5, "code": "    return -1  # NOT FOUND" }
+  ],
+  "Binary Search": [
+    { "step": null, "code": "# Array must be SORTED first" },
+    { "step": 1, "code": "def binarySearch(arr, target):" },
+    { "step": 2, "code": "    low, high = 0, len(arr) - 1" },
+    { "step": 3, "code": "    while low <= high:" },
+    { "step": null, "code": "        mid = (low + high) // 2" },
+    { "step": 4, "code": "        if arr[mid] == target: return mid" },
+    { "step": 5, "code": "        elif arr[mid] < target: low = mid + 1" },
+    { "step": 6, "code": "        else: high = mid - 1" },
+    { "step": 7, "code": "    return -1  # NOT FOUND" }
+  ],
+  "BFS": [
+    { "step": 1, "code": "queue.append(start)" },
+    { "step": 2, "code": "while queue:" },
+    { "step": 3, "code": "    if current == end: return path" },
+    { "step": 4, "code": "    # mark path" },
+    { "step": 5, "code": "    queue.append(valid_neighbors)" }
+  ],
+  "DFS": [
+    { "step": 1, "code": "stack.append(start)" },
+    { "step": 2, "code": "while stack:" },
+    { "step": 3, "code": "    if current == end: return path" },
+    { "step": 4, "code": "    # mark path" },
+    { "step": 5, "code": "    stack.append(valid_neighbors)" }
+  ],
+  "Dijkstra": [
+    { "step": 1, "code": "# Coming soon" }
+  ],
+  "A*": [
+    { "step": 1, "code": "# Coming soon" }
   ]
 };
 

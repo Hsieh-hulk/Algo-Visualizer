@@ -1,18 +1,9 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 
-import type { ArrayElement, AlgorithmType } from '../types';
-import { generateRandomArray, visualizerControls } from '../utils/helpers';
+import type { ArrayElement, AlgorithmType, Frame, ArrayMode, GridNode, GridMode } from '../types';
+import { generateArray, generateGrid, visualizerControls } from '../utils/helpers';
 import { audioEngine } from '../utils/audio';
-import { 
-  bubbleSort, 
-  quickSort, 
-  mergeSort,
-  selectionSort,
-  insertionSort,
-  heapSort,
-  shellSort,
-  radixSort
-} from '../utils/algorithms';
+
 
 export const useVisualizer = () => {
   const [array, setArray] = useState<ArrayElement[]>([]);
@@ -20,11 +11,37 @@ export const useVisualizer = () => {
   const [speed, setSpeed] = useState(50);
   const [arraySize, setArraySize] = useState(20);
   const [algorithm, setAlgorithm] = useState<AlgorithmType>('Bubble Sort');
+  const [arrayMode, setArrayMode] = useState<ArrayMode>('Random');
   const [activeLine, setActiveLine] = useState<number | null>(null);
+  const [variables, setVariables] = useState<Record<string, string | number>>({});
+  // 搜尋演算法的目標值
+  const [searchTarget, setSearchTarget] = useState<number>(50);
+  const [customArrayStr, setCustomArrayStr] = useState('10, 50, 20, 80, 40');
+  const [allowDuplicates, setAllowDuplicates] = useState(true);
+
+  // Grid states
+  const [grid, setGrid] = useState<GridNode[][]>([]);
+  const [gridMode, setGridMode] = useState<GridMode>('Empty');
+
+  const isPathfinding = ['BFS', 'DFS', 'Dijkstra', 'A*'].includes(algorithm);
 
   const [isPaused, setIsPaused] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
 
-  // 用 ref 來追蹤排序狀態，以便在 async 函數中即時讀取
+  // Tape Pattern states
+  const [frames, setFrames] = useState<Frame[]>([]);
+  const [currentFrameIndex, setCurrentFrameIndex] = useState(0);
+
+  const [isCalculating, setIsCalculating] = useState(false);
+  const workerRef = useRef<Worker | null>(null);
+
+  useEffect(() => {
+    workerRef.current = new Worker(new URL('../workers/algorithmWorker.ts', import.meta.url), { type: 'module' });
+    return () => {
+      workerRef.current?.terminate();
+    };
+  }, []);
+
   const isSortingRef = useRef(false);
 
   useEffect(() => {
@@ -40,77 +57,100 @@ export const useVisualizer = () => {
     visualizerControls.speed = speed;
   }, [speed]);
 
-  const checkIsSorting = useCallback(() => {
-    return isSortingRef.current;
-  }, []);
-
   const resetArray = useCallback(() => {
     setIsSorting(false);
     setIsPaused(false);
     isSortingRef.current = false;
     visualizerControls.isSorting = false;
     visualizerControls.isPaused = false;
+    setIsCalculating(false);
     setActiveLine(null);
-    setArray(generateRandomArray(arraySize));
-  }, [arraySize]);
+    setFrames([]);
+    setCurrentFrameIndex(0);
+    
+    // 初始化陣列
+    if (arrayMode === 'Custom') {
+      const parsed = customArrayStr
+        .split(',')
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => !isNaN(n))
+        .map(n => Math.max(1, Math.min(100, n)));
+      if (parsed.length > 0) {
+        setArray(parsed.map((val, i) => ({
+          value: val,
+          id: `id-${i}-${Date.now()}-${Math.random()}`,
+          state: 'default'
+        })));
+      } else {
+        setArray(generateArray(arraySize, 'Random', allowDuplicates));
+      }
+    } else {
+      setArray(generateArray(arraySize, arrayMode, allowDuplicates));
+    }
+
+    // 初始化網格
+    setGrid(generateGrid(gridMode));
+  }, [arraySize, arrayMode, customArrayStr, allowDuplicates, gridMode]);
 
   // 初始化陣列
   useEffect(() => {
     resetArray();
   }, [resetArray]);
 
-  const startSorting = async () => {
-    if (isSortingRef.current) return;
-    setIsSorting(true);
-    setIsPaused(false);
-    isSortingRef.current = true;
-    visualizerControls.isSorting = true;
-    visualizerControls.isPaused = false;
+  const startSorting = () => {
+    if (isSortingRef.current || isCalculating) return;
 
-    // 清除先前的排序狀態
-    setActiveLine(null);
+    // 初始化音訊引擎，解決部分瀏覽器的 Autoplay Policy 限制
+    audioEngine.init();
+
+    // 如果已經有產生過 frames，而且不是在最後一幀，代表是暫停後繼續
+    if (frames.length > 0 && currentFrameIndex < frames.length - 1) {
+      setIsSorting(true);
+      setIsPaused(false);
+      return;
+    }
+
+    // 重新產生歷史影格
     const resetStateArray = array.map(item => ({ ...item, state: 'default' as const }));
     setArray(resetStateArray);
 
-    // 建立一個動態速度物件，讓演算法在執行過程中能獲取最新的速度
-    const dynamicSpeed = {
-      valueOf: () => visualizerControls.speed
-    } as unknown as number;
+    const resetStateGrid = grid.map(row => row.map(node => ({
+      ...node,
+      type: ((node.type === 'start' || node.type === 'end' || node.type === 'wall') ? node.type : 'empty') as import('../types').NodeType
+    })));
+    setGrid(resetStateGrid);
 
-    try {
-      switch (algorithm) {
-        case 'Bubble Sort':
-          await bubbleSort(resetStateArray, setArray, dynamicSpeed, checkIsSorting, setActiveLine);
-          break;
-        case 'Selection Sort':
-          await selectionSort(resetStateArray, setArray, dynamicSpeed, checkIsSorting, setActiveLine);
-          break;
-        case 'Insertion Sort':
-          await insertionSort(resetStateArray, setArray, dynamicSpeed, checkIsSorting, setActiveLine);
-          break;
-        case 'Quick Sort':
-          await quickSort(resetStateArray, setArray, dynamicSpeed, checkIsSorting, setActiveLine);
-          break;
-        case 'Merge Sort':
-          await mergeSort(resetStateArray, setArray, dynamicSpeed, checkIsSorting, setActiveLine);
-          break;
-        case 'Heap Sort':
-          await heapSort(resetStateArray, setArray, dynamicSpeed, checkIsSorting, setActiveLine);
-          break;
-        case 'Shell Sort':
-          await shellSort(resetStateArray, setArray, dynamicSpeed, checkIsSorting, setActiveLine);
-          break;
-        case 'Radix Sort':
-          await radixSort(resetStateArray, setArray, dynamicSpeed, checkIsSorting, setActiveLine);
-          break;
-      }
-    } finally {
-      setIsSorting(false);
-      setIsPaused(false);
-      isSortingRef.current = false;
-      visualizerControls.isSorting = false;
-      visualizerControls.isPaused = false;
-      setActiveLine(null);
+    setIsCalculating(true); // 開始計算
+    
+    if (workerRef.current) {
+      const messageId = Date.now().toString();
+      
+      const handleMessage = (e: MessageEvent) => {
+        if (e.data.id === messageId) {
+          const generatedFrames = e.data.frames;
+          setFrames(generatedFrames);
+          setCurrentFrameIndex(0);
+
+          setIsSorting(true);
+          setIsPaused(false);
+          isSortingRef.current = true;
+          visualizerControls.isSorting = true;
+          visualizerControls.isPaused = false;
+          setIsCalculating(false);
+          
+          workerRef.current?.removeEventListener('message', handleMessage);
+        }
+      };
+      
+      workerRef.current.addEventListener('message', handleMessage);
+      
+      workerRef.current.postMessage({
+        id: messageId,
+        algorithm,
+        array: resetStateArray,
+        grid: resetStateGrid,
+        searchTarget
+      });
     }
   };
 
@@ -120,23 +160,68 @@ export const useVisualizer = () => {
     isSortingRef.current = false;
     visualizerControls.isSorting = false;
     visualizerControls.isPaused = false;
+    setIsCalculating(false);
     setActiveLine(null);
+    // 停止時清除歷史影格，這樣再次按下開始時會以當前狀態重新計算
+    setFrames([]);
   };
 
   const togglePause = () => {
-    if (isSorting) {
+    if (isSorting || frames.length > 0) {
+      audioEngine.init();
       setIsPaused(prev => !prev);
+      if (!isSorting) {
+        setIsSorting(true);
+      }
     }
   };
 
   const stepForward = () => {
-    if (isSorting && isPaused) {
-      visualizerControls.stepTrigger = true;
+    if (frames.length > 0 && (!isSorting || isPaused)) {
+      audioEngine.init();
+      if (currentFrameIndex < frames.length - 1) {
+        setCurrentFrameIndex(prev => prev + 1);
+      }
     }
   };
 
-  const [isMuted, setIsMuted] = useState(false);
-  
+  const stepBackward = () => {
+    if (frames.length > 0 && (!isSorting || isPaused)) {
+      audioEngine.init();
+      if (currentFrameIndex > 0) {
+        setCurrentFrameIndex(prev => prev - 1);
+      }
+    }
+  };
+
+  // 播放器邏輯
+  useEffect(() => {
+    if (!isSorting || isPaused) return;
+
+    if (currentFrameIndex >= frames.length - 1) {
+      setIsSorting(false);
+      isSortingRef.current = false;
+      return;
+    }
+
+    const timeoutId = setTimeout(() => {
+      setCurrentFrameIndex(prev => prev + 1);
+    }, speed);
+
+    return () => clearTimeout(timeoutId);
+  }, [isSorting, isPaused, currentFrameIndex, frames.length, speed]);
+
+  // 同步 Frame 狀態到 UI
+  useEffect(() => {
+    if (frames.length > 0 && currentFrameIndex < frames.length) {
+      const currentFrame = frames[currentFrameIndex];
+      if (currentFrame.array) setArray(currentFrame.array);
+      if (currentFrame.grid) setGrid(currentFrame.grid);
+      setActiveLine(currentFrame.activeLine);
+      setVariables(currentFrame.variables || {});
+    }
+  }, [currentFrameIndex, frames]);
+
   const toggleMute = useCallback(() => {
     const newMuted = audioEngine.toggleMute();
     setIsMuted(newMuted);
@@ -144,20 +229,19 @@ export const useVisualizer = () => {
 
   // 音效觸發邏輯：監聽 array 狀態改變
   useEffect(() => {
-    if (!isSorting || isPaused || isMuted) return;
+    if (!isSorting || isPaused || isMuted || frames.length === 0) return;
 
-    // 找出所有處於活躍狀態的元素 (比較中 或 樞紐值)
+    // 只在播放期間發出聲音，避免手動 scrubbing 產生大量噪音
     const activeItems = array.filter(
       item => item.state === 'comparing' || item.state === 'swapping' || item.state === 'pivot'
     );
     
     if (activeItems.length > 0) {
-      // 為每個活躍元素發出對應頻率的聲音 (會自動疊加成和弦)
       activeItems.forEach(item => {
-        audioEngine.playTone(item.value);
+        audioEngine.playTone(item.value, item.state as 'comparing' | 'swapping' | 'pivot');
       });
     }
-  }, [array, isSorting, isPaused, isMuted]);
+  }, [array, isSorting, isPaused, isMuted, frames.length]);
 
   return {
     array,
@@ -167,15 +251,34 @@ export const useVisualizer = () => {
     speed,
     arraySize,
     algorithm,
+    arrayMode,
+    searchTarget,
     setSpeed,
     setArraySize,
     setAlgorithm,
+    setArrayMode,
+    setSearchTarget,
     resetArray,
     startSorting,
     stopSorting,
     togglePause,
     stepForward,
+    stepBackward,
     toggleMute,
     activeLine,
+    variables,
+    frames,
+    currentFrameIndex,
+    setCurrentFrameIndex,
+    isCalculating,
+    customArrayStr,
+    setCustomArrayStr,
+    allowDuplicates,
+    setAllowDuplicates,
+    grid,
+    setGrid,
+    gridMode,
+    setGridMode,
+    isPathfinding,
   };
 };

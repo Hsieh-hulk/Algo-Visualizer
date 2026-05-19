@@ -1,115 +1,116 @@
-import type { ArrayElement } from '../../types';
-import type { Dispatch, SetStateAction } from 'react';
-import { sleep } from '../helpers';
+import type { ArrayElement, Frame } from '../../types';
 
-export const mergeSort = async (
-  array: ArrayElement[],
-  setArray: Dispatch<SetStateAction<ArrayElement[]>>,
-  speed: number,
-  checkIsSorting: () => boolean,
-  setActiveLine: Dispatch<SetStateAction<number | null>>
-) => {
-  const arr = [...array];
+// 合併排序 - 產生歷史影格 (Tape Pattern)
+export const mergeSort = (initialArray: ArrayElement[]): Frame[] => {
+  const frames: Frame[] = [];
+  const arr = initialArray.map(item => ({ ...item }));
 
-  const merge = async (left: number, mid: number, right: number) => {
-    setActiveLine(7);
-    await sleep(speed / 4);
+  // 紀錄當前影格的內部函數
+  const pushFrame = (activeLine: number | null) => {
+    frames.push({
+      array: arr.map(item => ({ ...item })),
+      activeLine
+    });
+  };
 
-    setActiveLine(8);
+  // 合併兩個已排序的子陣列
+  const merge = (left: number, mid: number, right: number) => {
+    pushFrame(7);
+
+    pushFrame(8);
+    // 計算左右陣列長度
     const n1 = mid - left + 1;
     const n2 = right - mid;
 
-    const L = arr.slice(left, mid + 1);
-    const R = arr.slice(mid + 1, right + 1);
+    // 複製資料到臨時陣列
+    const L = arr.slice(left, mid + 1).map(item => ({ ...item }));
+    const R = arr.slice(mid + 1, right + 1).map(item => ({ ...item }));
 
+    // i, j 為左右子陣列索引，k 為合併後陣列索引
     let i = 0, j = 0, k = left;
-    await sleep(speed / 4);
 
     while (i < n1 && j < n2) {
-      if (!checkIsSorting()) return;
+      pushFrame(9);
 
-      setActiveLine(9);
-      await sleep(speed / 4);
-
+      // 標記正在比較的元素
       arr[left + i].state = 'comparing';
       arr[mid + 1 + j].state = 'comparing';
-      setArray([...arr]);
-      await sleep(speed);
+      pushFrame(null);
 
-      setActiveLine(10);
-      await sleep(speed / 4);
+      pushFrame(10);
+
+      // 先記住原本比較的位置，等等要復原
+      const compareIdx1 = left + i;
+      const compareIdx2 = mid + 1 + j;
 
       if (L[i].value <= R[j].value) {
-        setActiveLine(11);
-        arr[k] = L[i];
+        pushFrame(11);
+        arr[k] = { ...L[i] };
         i++;
       } else {
-        setActiveLine(12);
-        await sleep(speed / 4);
-        setActiveLine(13);
-        arr[k] = R[j];
+        pushFrame(12);
+        pushFrame(13);
+        arr[k] = { ...R[j] };
         j++;
       }
+      
+      // 復原原本比較位置的狀態 (如果不小心被覆蓋了也沒關係，因為 k 是寫入新位置)
+      if (arr[compareIdx1]) arr[compareIdx1].state = 'default';
+      if (arr[compareIdx2]) arr[compareIdx2].state = 'default';
+
       arr[k].state = 'sorted';
-      setArray([...arr]);
-      await sleep(speed);
+      pushFrame(null);
       k++;
     }
 
-    setActiveLine(14);
-    await sleep(speed / 4);
+    pushFrame(14);
 
+    // 複製左邊剩餘元素
     while (i < n1) {
-      if (!checkIsSorting()) return;
-      arr[k] = L[i];
+      arr[k] = { ...L[i] };
       arr[k].state = 'sorted';
-      setArray([...arr]);
-      await sleep(speed);
+      pushFrame(null);
       i++;
       k++;
     }
 
+    // 複製右邊剩餘元素
     while (j < n2) {
-      if (!checkIsSorting()) return;
-      arr[k] = R[j];
+      arr[k] = { ...R[j] };
       arr[k].state = 'sorted';
-      setArray([...arr]);
-      await sleep(speed);
+      pushFrame(null);
       j++;
       k++;
     }
   };
 
-  const sort = async (left: number, right: number) => {
-    setActiveLine(1);
-    await sleep(speed / 4);
+  // 遞迴排序函數
+  const sort = (left: number, right: number) => {
+    pushFrame(1);
 
-    setActiveLine(2);
-    if (!checkIsSorting()) return;
+    pushFrame(2);
     if (left >= right) return;
 
-    setActiveLine(3);
+    pushFrame(3);
+    // 計算中間點
     const mid = left + Math.floor((right - left) / 2);
-    await sleep(speed / 4);
 
-    setActiveLine(4);
-    await sort(left, mid);
-    if (!checkIsSorting()) return;
+    pushFrame(4);
+    sort(left, mid);
 
-    setActiveLine(5);
-    await sort(mid + 1, right);
-    if (!checkIsSorting()) return;
+    pushFrame(5);
+    sort(mid + 1, right);
 
-    setActiveLine(6);
-    await merge(left, mid, right);
+    pushFrame(6);
+    merge(left, mid, right);
   };
 
-  await sort(0, arr.length - 1);
+  sort(0, arr.length - 1);
   
-  if (checkIsSorting()) {
-      for(let i=0; i<arr.length; i++) {
-          arr[i].state = 'sorted';
-      }
-      setArray([...arr]);
+  for(let i=0; i<arr.length; i++) {
+      arr[i].state = 'sorted';
   }
+  pushFrame(null);
+
+  return frames;
 };

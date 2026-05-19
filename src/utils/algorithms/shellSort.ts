@@ -1,49 +1,45 @@
-import type { ArrayElement } from '../../types';
-import type { Dispatch, SetStateAction } from 'react';
-import { sleep } from '../helpers';
+import type { ArrayElement, Frame } from '../../types';
 
-// 希爾排序動畫實作
-export const shellSort = async (
-  array: ArrayElement[],
-  setArray: Dispatch<SetStateAction<ArrayElement[]>>,
-  speed: number,
-  checkIsSorting: () => boolean,
-  setActiveLine: Dispatch<SetStateAction<number | null>>
-) => {
-  const arr = [...array];
+// 希爾排序 - 產生歷史影格 (Tape Pattern)
+export const shellSort = (initialArray: ArrayElement[]): Frame[] => {
+  const frames: Frame[] = [];
+  const arr = initialArray.map(item => ({ ...item }));
   const n = arr.length;
 
-  setActiveLine(1);
-  await sleep(speed / 4);
+  // 紀錄當前影格的內部函數，支援變數傳遞
+  const pushFrame = (activeLine: number | null, variables?: Record<string, string | number>) => {
+    frames.push({
+      array: arr.map(item => ({ ...item })),
+      activeLine,
+      variables
+    });
+  };
 
+  pushFrame(1, { n });
+
+  // 最外層迴圈：控制間距 (gap)
   for (let gap = Math.floor(n / 2); gap > 0; gap = Math.floor(gap / 2)) {
-    setActiveLine(2);
-    await sleep(speed / 4);
+    pushFrame(2, { gap, n });
 
+    // 中間迴圈：對每個子陣列進行插入排序
     for (let i = gap; i < n; i++) {
-      if (!checkIsSorting()) return;
+      pushFrame(3, { gap, i, n });
 
-      setActiveLine(3);
-      await sleep(speed / 4);
-
-      setActiveLine(4);
+      pushFrame(4, { gap, i, n });
       let j = i;
 
       // 標記目前正在比較的元素
       arr[j].state = 'pivot';
-      setArray([...arr]);
-      await sleep(speed);
+      pushFrame(null, { gap, i, j, n });
 
+      // 內層迴圈：將元素往前移動 gap 的距離到正確位置
       while (j >= gap && arr[j - gap].value > arr[j].value) {
-        if (!checkIsSorting()) return;
-
-        setActiveLine(5);
+        pushFrame(5, { gap, i, j, n, 'arr[j-gap]': arr[j - gap].value, 'arr[j]': arr[j].value });
         arr[j - gap].state = 'comparing';
         arr[j].state = 'comparing';
-        setArray([...arr]);
-        await sleep(speed);
+        pushFrame(null, { gap, i, j, n });
 
-        setActiveLine(6);
+        pushFrame(6, { gap, i, j, n });
         // 交換
         const temp = arr[j];
         arr[j] = arr[j - gap];
@@ -52,17 +48,14 @@ export const shellSort = async (
         // 更新狀態，原本被關注的元素移到了 j - gap，而較大的元素移到了 j
         arr[j].state = 'default';
         arr[j - gap].state = 'pivot';
-        setArray([...arr]);
-        await sleep(speed);
+        pushFrame(null, { gap, i, j, n });
         
-        setActiveLine(7);
+        pushFrame(7, { gap, i, j, n });
         j -= gap;
-        await sleep(speed / 4);
       }
 
-      arr[j].state = 'swapping';
-      setArray([...arr]);
-      await sleep(speed);
+      arr[j].state = 'swapping'; // 標記為確定位置
+      pushFrame(null, { gap, i, j, n });
       
       // 恢復狀態
       arr[j].state = 'default';
@@ -71,16 +64,17 @@ export const shellSort = async (
            arr[k].state = 'default';
         }
       }
-      setArray([...arr]);
+      pushFrame(null, { gap, i, n });
     }
     
-    setActiveLine(8);
-    await sleep(speed / 4);
+    pushFrame(8, { gap, n });
   }
 
   // 排序完成，全標為sorted
   for (let i = 0; i < n; i++) {
     arr[i].state = 'sorted';
   }
-  setArray([...arr]);
+  pushFrame(null);
+
+  return frames;
 };
