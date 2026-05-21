@@ -18,6 +18,15 @@
 }
 
 /* === 全域基礎樣式 === */
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  /* 鎖定全域，防止網頁滾動 */
+  overflow: hidden;
+}
+
 body {
   background-color: var(--color-background);
   color: var(--color-textMain);

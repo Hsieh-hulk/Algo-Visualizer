@@ -1,0 +1,39 @@
+# 專案變更日誌 (Changelog)
+
+所有本專案的重大變更與優化紀錄將記載於此。
+
+---
+
+## [1.1.0] - 2026-05-21
+
+### 調整與優化 (Changed & Optimized)
+- **版面高度與捲軸消除 (Viewport-Locked Layout)**
+  - 修改 `src/index.css`：鎖定全域 `html`、`body` 與 `#root` 元素為高度 `100vh`、寬度 `100vw`，並加入 `overflow: hidden`，徹底阻斷瀏覽器原生滾動條，確保所有裝置高度大小一致。
+  - 修改 `src/App.tsx`：將主框架重構為 `h-screen w-screen overflow-hidden`，並利用 flexbox `flex-1 min-h-0` 設定，使內容區域自適應縮放，避免網頁跑版與溢出。
+  - 修改 `src/components/Header.tsx`：縮減頂部標題列上下 padding 至 `py-3 px-6`，釋放更多垂直空間給畫布與程式碼同步區。
+  - 修改 `src/components/ControlPanel.tsx`：精簡控制面板內邊距（調整為 `p-4 md:p-5`）與內部元素間距，節省垂直高度。
+  - 優化響應式並列斷點：將雙欄並排的 breakpoint 從 `xl` 提前至 `md`（平板與桌面端皆自動並排），且在行動端（垂直堆疊）時讓虛擬碼與畫布各佔用適當的 flex 比例高度，不再發生擠壓。
+
+- **SEO 與網頁元數據優化 (SEO & Metadata)**
+  - 修改 `index.html`：將預設 generic 標題 `<title>tmp-app</title>` 修改為正式名稱 `<title>演算法視覺化遊樂場 | Algorithm Visualizer Playground</title>`。
+  - 新增適當的 `<meta name="description">` SEO 描述。
+  - 將 HTML 標籤語言宣告修改為 `<html lang="zh-TW">`，以符合繁體中文語系。
+
+---
+
+## [1.0.0] - 2026-05-21
+
+### 新增功能 (Added)
+- **演算法同步視覺化核心**
+  - 支援多種經典排序演算法（Bubble, Selection, Insertion, Quick, Merge, Heap, Shell, Radix Sort）。
+  - 支援搜尋演算法（Linear, Binary Search）。
+  - 支援圖論尋路演算法（BFS, DFS, Dijkstra, A*）。
+  - 實作 Web Worker 背景異步運算演算法歷史影格，避免複雜度高時卡頓 UI 主執行緒。
+- **互動式網格畫布 (GridCanvas)**
+  - 圖論尋路模式下，支援滑鼠拖曳塗抹牆壁（0 延遲 DOM 操作優化）、拖曳修改起點與終點位置。
+  - 支援行動裝置觸控事件並防止預設滾動拉扯。
+- **程式碼同步與變數追蹤 (PseudoCode)**
+  - 提供多種語言（C, C++, Java, Python）的虛擬碼對照，並依據目前影格狀態高亮當前執行行。
+  - 即時顯示核心變數（i, j, mid 等）的當前狀態值。
+- **音效合成引擎 (AudioEngine)**
+  - 結合 Web Audio API 根據排序資料大小合成對應頻率的圓潤音調，並包含 dynamics compressor 避免爆音。

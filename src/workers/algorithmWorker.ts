@@ -11,7 +11,9 @@ import {
   linearSearch,
   binarySearch
 } from '../utils/algorithms';
-import { bfs, dfs } from '../utils/algorithms/pathfinding';
+// 匯入尋路演算法（包含 BFS、DFS、Dijkstra、A*）
+import { bfs, dfs, dijkstra, astar } from '../utils/algorithms/pathfinding';
+
 
 export type WorkerMessage = {
   id: string;
@@ -80,6 +82,14 @@ self.onmessage = (e: MessageEvent<WorkerMessage>) => {
       break;
     case 'DFS':
       if (grid) generatedFrames = dfs(grid);
+      break;
+    case 'Dijkstra':
+      // 執行 Dijkstra 尋路並產生影格
+      if (grid) generatedFrames = dijkstra(grid);
+      break;
+    case 'A*':
+      // 執行 A* 尋路並產生影格
+      if (grid) generatedFrames = astar(grid);
       break;
   }
 

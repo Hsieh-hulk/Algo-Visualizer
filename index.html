@@ -1,13 +1,17 @@
 <!doctype html>
-<html lang="en">
+<!-- 設定網頁語言為繁體中文 -->
+<html lang="zh-TW">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>tmp-app</title>
+    <!-- 設定網頁標題與 SEO Meta 描述 -->
+    <title>演算法視覺化遊樂場 | Algorithm Visualizer Playground</title>
+    <meta name="description" content="一個現代、互動且高質感的演算法視覺化遊樂場，支援排序（泡泡、快速、堆積）、搜尋及圖論尋路演算法（Dijkstra、A*）。透過 Cyberpunk 風格的即時動畫與 Web Audio 聲音合成器，生動演繹程式運作邏輯。" />
   </head>
   <body>
     <div id="root"></div>
+    <!-- 載入 React 應用主入口 -->
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

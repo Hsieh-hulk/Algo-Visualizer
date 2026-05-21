@@ -19,9 +19,10 @@ export const useVisualizer = () => {
   const [customArrayStr, setCustomArrayStr] = useState('10, 50, 20, 80, 40');
   const [allowDuplicates, setAllowDuplicates] = useState(true);
 
-  // Grid states
+  // Grid 狀態與預設模式（預設為隨機牆壁 'Random Walls'）
   const [grid, setGrid] = useState<GridNode[][]>([]);
-  const [gridMode, setGridMode] = useState<GridMode>('Empty');
+  const [gridMode, setGridMode] = useState<GridMode>('Random Walls');
+
 
   const isPathfinding = ['BFS', 'DFS', 'Dijkstra', 'A*'].includes(algorithm);
 
@@ -96,6 +97,39 @@ export const useVisualizer = () => {
   useEffect(() => {
     resetArray();
   }, [resetArray]);
+
+  // 自定義演算法切換處理：當使用者切換演算法時，自動重置狀態。圖論演算法預設使用隨機牆壁，排序/搜尋演算法預設使用隨機排列
+  const handleSetAlgorithm = useCallback((newAlgo: AlgorithmType) => {
+    setAlgorithm(newAlgo);
+    
+    // 停止任何當前播放與背景計算
+    setIsSorting(false);
+    setIsPaused(false);
+    isSortingRef.current = false;
+    visualizerControls.isSorting = false;
+    visualizerControls.isPaused = false;
+    setIsCalculating(false);
+    setActiveLine(null);
+    setFrames([]);
+    setCurrentFrameIndex(0);
+
+    const isPath = ['BFS', 'DFS', 'Dijkstra', 'A*'].includes(newAlgo);
+
+    if (isPath) {
+      // 圖論尋路演算法：自動設定為隨機牆壁 (Random Walls) 並重新產生網格
+      setGridMode('Random Walls');
+      setGrid(generateGrid('Random Walls'));
+      setArrayMode('Random');
+      setArray(generateArray(arraySize, 'Random', allowDuplicates));
+    } else {
+      // 排序與搜尋演算法：自動設定為隨機陣列 (Random) 並重新產生資料
+      setArrayMode('Random');
+      setArray(generateArray(arraySize, 'Random', allowDuplicates));
+      setGrid(generateGrid(gridMode));
+    }
+  }, [arraySize, allowDuplicates, gridMode]);
+
+
 
   const startSorting = () => {
     if (isSortingRef.current || isCalculating) return;
@@ -215,7 +249,8 @@ export const useVisualizer = () => {
   useEffect(() => {
     if (frames.length > 0 && currentFrameIndex < frames.length) {
       const currentFrame = frames[currentFrameIndex];
-      if (currentFrame.array) setArray(currentFrame.array);
+      // 只有當 array 含有實際資料時才更新，避免在尋路模式下（此時 array 為空陣列 []）高頻觸發無意義的陣列重新渲染
+      if (currentFrame.array && currentFrame.array.length > 0) setArray(currentFrame.array);
       if (currentFrame.grid) setGrid(currentFrame.grid);
       setActiveLine(currentFrame.activeLine);
       setVariables(currentFrame.variables || {});
@@ -255,7 +290,7 @@ export const useVisualizer = () => {
     searchTarget,
     setSpeed,
     setArraySize,
-    setAlgorithm,
+    setAlgorithm: handleSetAlgorithm,
     setArrayMode,
     setSearchTarget,
     resetArray,

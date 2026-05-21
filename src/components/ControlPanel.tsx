@@ -121,6 +121,8 @@ export const ControlPanel = ({
     'Binary Search',
     'BFS',
     'DFS',
+    'Dijkstra',
+    'A*',
   ];
 
   const configSection = useMemo(() => (
@@ -157,7 +159,8 @@ export const ControlPanel = ({
           className="bg-background text-textMain border border-secondary/30 rounded-lg px-4 py-2 outline-none focus:border-secondary focus:ring-1 focus:ring-secondary disabled:opacity-50 transition-all cursor-pointer w-full md:w-48"
           title="網格初始狀態"
         >
-          {['Empty', 'Random Walls'].map((mode) => (
+          {/* 將 'Random Walls'（隨機牆壁）排在第一個作為預設選項 */}
+          {['Random Walls', 'Empty'].map((mode) => (
             <option key={mode} value={mode}>{mode}</option>
           ))}
         </select>
@@ -234,7 +237,8 @@ export const ControlPanel = ({
   ), [algorithm, arrayMode, targetInput, targetClamped, isSorting, frames.length, isCalculating, isSearchAlgo, customArrayStr, allowDuplicates, isPathfinding, gridMode]);
 
   const sliderSection = useMemo(() => (
-    <div className="flex flex-col sm:flex-row items-center gap-6 w-full md:w-auto flex-1 justify-center">
+    // 調整滑桿區塊的間距 (gap-4 sm:gap-6)，節省橫向與縱向寬度
+    <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 w-full md:w-auto flex-1 justify-center">
       {/* 陣列大小 (圖論模式下隱藏) */}
       {!isPathfinding && (
         <div className="flex flex-col gap-2 w-full sm:w-48">
@@ -274,8 +278,10 @@ export const ControlPanel = ({
   ), [arraySize, speed, isSorting, frames.length, isCalculating, arrayMode, isPathfinding]);
 
   return (
-    <div className="flex flex-col gap-4 p-6 bg-panel/80 rounded-2xl border border-white/10 shadow-lg backdrop-blur-sm z-10 relative w-full">
-      <div className="flex flex-col md:flex-row items-center justify-between gap-6 w-full">
+    // 調整內邊距 (p-4 md:p-5) 與間隔 (gap-3 md:gap-4) 以節省垂直空間，確保頁面高度一致且不需要捲動
+    <div className="flex flex-col gap-3 md:gap-4 p-4 md:p-5 bg-panel/80 rounded-2xl border border-white/10 shadow-lg backdrop-blur-sm z-10 relative w-full">
+      {/* 調整子元素間距 (gap-4 md:gap-6) */}
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6 w-full">
         {configSection}
         {sliderSection}
         {/* 操作按鈕 */}
@@ -359,32 +365,36 @@ export const ControlPanel = ({
         </div>
       </div>
 
-      {/* 播放進度條 */}
-      {frames && frames.length > 0 && (
-        <div className="w-full flex items-center gap-4 pt-2 border-t border-white/10 mt-2">
-          <span className="text-xs text-textMain/70 whitespace-nowrap font-mono">
-            {currentFrameIndex}
-          </span>
-          <input
-            type="range"
-            min="0"
-            max={frames.length - 1}
-            value={currentFrameIndex}
-            onPointerDown={() => {
-              if (isSorting && !isPaused) {
-                togglePause();
-              }
-            }}
-            onChange={(e) => {
-              setCurrentFrameIndex(Number(e.target.value));
-            }}
-            className="w-full accent-primary cursor-pointer"
-          />
-          <span className="text-xs text-textMain/70 whitespace-nowrap font-mono">
-            {frames.length - 1}
-          </span>
-        </div>
-      )}
+      {/* 播放進度條 (始終保留版面空間，以防控制面板高度變更導致下方畫布縮放/位移) */}
+      <div 
+        className={`w-full flex items-center gap-4 pt-2 border-t mt-2 transition-all duration-300 ${
+          frames && frames.length > 0 
+            ? 'border-white/10 opacity-100 pointer-events-auto' 
+            : 'border-transparent opacity-0 pointer-events-none select-none'
+        }`}
+      >
+        <span className="text-xs text-textMain/70 whitespace-nowrap font-mono">
+          {currentFrameIndex}
+        </span>
+        <input
+          type="range"
+          min="0"
+          max={frames && frames.length > 0 ? frames.length - 1 : 0}
+          value={currentFrameIndex}
+          onPointerDown={() => {
+            if (isSorting && !isPaused) {
+              togglePause();
+            }
+          }}
+          onChange={(e) => {
+            setCurrentFrameIndex(Number(e.target.value));
+          }}
+          className="w-full accent-primary cursor-pointer"
+        />
+        <span className="text-xs text-textMain/70 whitespace-nowrap font-mono">
+          {frames && frames.length > 0 ? frames.length - 1 : 0}
+        </span>
+      </div>
     </div>
   );
 };

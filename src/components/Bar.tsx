@@ -1,3 +1,4 @@
+import React from 'react';
 import { motion } from 'framer-motion';
 import type { ElementState } from '../types';
 
@@ -8,10 +9,10 @@ interface BarProps {
   containerHeight: number;
   arrayLength: number;
   index: number;
-  variables: Record<string, string | number>;
+  activePointersStr: string; // 扁平化的變數指標字串 (例如 "i,j")，方便 React.memo 進行淺層比對
 }
 
-export const Bar = ({ value, state, maxValue, containerHeight, arrayLength, index, variables }: BarProps) => {
+export const Bar = React.memo(({ value, state, maxValue, containerHeight, arrayLength, index, activePointersStr }: BarProps) => {
   // 用容器的實際像素高度來計算柱子高度
   const barHeight = (value / maxValue) * containerHeight;
   
@@ -38,11 +39,8 @@ export const Bar = ({ value, state, maxValue, containerHeight, arrayLength, inde
     }
   };
 
-  // 找出指向當前索引的變數指標 (例如 i, j, mid, low, high 等)
-  const pointerKeys = ['i', 'j', 'minIdx', 'low', 'high', 'mid', 'pi', 'left', 'right'];
-  const activePointers = Object.entries(variables || {})
-    .filter(([key, val]) => pointerKeys.includes(key) && val === index)
-    .map(([key]) => key);
+  // 解析扁平化的變數指標字串，獲取當前指針陣列
+  const activePointers = activePointersStr ? activePointersStr.split(',') : [];
 
   const getPointerBadgeColor = (key: string) => {
     if (key === 'i' || key === 'low') return 'bg-primary text-black';
@@ -102,4 +100,6 @@ export const Bar = ({ value, state, maxValue, containerHeight, arrayLength, inde
       {renderDecorations()}
     </motion.div>
   );
-};
+});
+
+Bar.displayName = 'Bar';

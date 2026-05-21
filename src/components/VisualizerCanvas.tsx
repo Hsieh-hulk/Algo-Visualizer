@@ -78,18 +78,28 @@ export const VisualizerCanvas = ({ array, algorithm, variables }: VisualizerCanv
       </div>
 
       <div ref={containerRef} className="w-full flex-1 flex items-end relative z-10">
-        {array.map((item, index) => (
-          <Bar 
-            key={item.id} 
-            value={item.value} 
-            state={item.state} 
-            maxValue={maxValue}
-            containerHeight={containerHeight}
-            arrayLength={array.length}
-            index={index}
-            variables={variables}
-          />
-        ))}
+        {array.map((item, index) => {
+          // 找出指向當前索引的變數指標 (例如 i, j, minIdx, low, high 等)
+          // 並將其轉換為以逗號分隔的字串，以便進行 React.memo 淺層比較優化，避免物件參照變更導致不必要的重繪
+          const pointerKeys = ['i', 'j', 'minIdx', 'low', 'high', 'mid', 'pi', 'left', 'right'];
+          const activePointers = Object.entries(variables || {})
+            .filter(([key, val]) => pointerKeys.includes(key) && val === index)
+            .map(([key]) => key);
+          const activePointersStr = activePointers.join(',');
+
+          return (
+            <Bar 
+              key={item.id} 
+              value={item.value} 
+              state={item.state} 
+              maxValue={maxValue}
+              containerHeight={containerHeight}
+              arrayLength={array.length}
+              index={index}
+              activePointersStr={activePointersStr}
+            />
+          );
+        })}
       </div>
     </div>
   );

@@ -195,10 +195,38 @@ const cCode: Record<AlgorithmType, PseudoCodeLine[]> = {
     { "step": null, "code": "}" }
   ],
   "Dijkstra": [
-    { "step": 1, "code": "// Coming soon" }
+    { "step": 1, "code": "void dijkstra(Graph g, Node start, Node end) {" },
+    { "step": 1, "code": "    initializeDistances(g, start);" },
+    { "step": 2, "code": "    while (hasUnvisited(g)) {" },
+    { "step": 3, "code": "        Node curr = getMinDistanceNode(g);" },
+    { "step": 4, "code": "        if (curr == end) break; // FOUND" },
+    { "step": null, "code": "        for (Node neighbor : curr.neighbors) {" },
+    { "step": null, "code": "            int alt = dist[curr] + weight;" },
+    { "step": null, "code": "            if (alt < dist[neighbor]) {" },
+    { "step": 8, "code": "                dist[neighbor] = alt;" },
+    { "step": 8, "code": "                neighbor.previous = curr;" },
+    { "step": null, "code": "            }" },
+    { "step": null, "code": "        }" },
+    { "step": null, "code": "    }" },
+    { "step": null, "code": "}" }
   ],
   "A*": [
-    { "step": 1, "code": "// Coming soon" }
+    { "step": 1, "code": "void aStar(Graph g, Node start, Node end) {" },
+    { "step": 1, "code": "    openSet.push(start);" },
+    { "step": 2, "code": "    while (!openSet.empty()) {" },
+    { "step": 3, "code": "        Node curr = getMinFScoreNode(openSet);" },
+    { "step": 4, "code": "        if (curr == end) break; // FOUND" },
+    { "step": null, "code": "        for (Node neighbor : curr.neighbors) {" },
+    { "step": null, "code": "            int tentative_g = gScore[curr] + weight;" },
+    { "step": null, "code": "            if (tentative_g < gScore[neighbor]) {" },
+    { "step": null, "code": "                gScore[neighbor] = tentative_g;" },
+    { "step": null, "code": "                fScore[neighbor] = tentative_g + h(neighbor, end);" },
+    { "step": 11, "code": "                neighbor.previous = curr;" },
+    { "step": 11, "code": "                if (!openSet.contains(neighbor)) openSet.push(neighbor);" },
+    { "step": null, "code": "            }" },
+    { "step": null, "code": "        }" },
+    { "step": null, "code": "    }" },
+    { "step": null, "code": "}" }
   ]
 };
 
@@ -390,10 +418,39 @@ const cppCode: Record<AlgorithmType, PseudoCodeLine[]> = {
     { "step": null, "code": "}" }
   ],
   "Dijkstra": [
-    { "step": 1, "code": "// Coming soon" }
+    { "step": 1, "code": "void dijkstra(Graph& g, Node start, Node end) {" },
+    { "step": 1, "code": "    dist[start] = 0; pq.push({0, start});" },
+    { "step": 2, "code": "    while (!pq.empty()) {" },
+    { "step": 3, "code": "        auto [d, curr] = pq.top(); pq.pop();" },
+    { "step": 4, "code": "        if (curr == end) break; // FOUND" },
+    { "step": null, "code": "        for (auto& neighbor : curr.neighbors) {" },
+    { "step": null, "code": "            int alt = dist[curr] + weight;" },
+    { "step": null, "code": "            if (alt < dist[neighbor]) {" },
+    { "step": 8, "code": "                dist[neighbor] = alt;" },
+    { "step": 8, "code": "                neighbor.previous = curr;" },
+    { "step": null, "code": "                pq.push({alt, neighbor});" },
+    { "step": null, "code": "            }" },
+    { "step": null, "code": "        }" },
+    { "step": null, "code": "    }" },
+    { "step": null, "code": "}" }
   ],
   "A*": [
-    { "step": 1, "code": "// Coming soon" }
+    { "step": 1, "code": "void aStar(Graph& g, Node start, Node end) {" },
+    { "step": 1, "code": "    openSet.push({fScore[start], start});" },
+    { "step": 2, "code": "    while (!openSet.empty()) {" },
+    { "step": 3, "code": "        auto [f, curr] = openSet.top(); openSet.pop();" },
+    { "step": 4, "code": "        if (curr == end) break; // FOUND" },
+    { "step": null, "code": "        for (auto& neighbor : curr.neighbors) {" },
+    { "step": null, "code": "            int tentative_g = gScore[curr] + weight;" },
+    { "step": null, "code": "            if (tentative_g < gScore[neighbor]) {" },
+    { "step": null, "code": "                gScore[neighbor] = tentative_g;" },
+    { "step": null, "code": "                fScore[neighbor] = tentative_g + h(neighbor, end);" },
+    { "step": 11, "code": "                neighbor.previous = curr;" },
+    { "step": 11, "code": "                openSet.push({fScore[neighbor], neighbor});" },
+    { "step": null, "code": "            }" },
+    { "step": null, "code": "        }" },
+    { "step": null, "code": "    }" },
+    { "step": null, "code": "}" }
   ]
 };
 
@@ -585,10 +642,39 @@ const javaCode: Record<AlgorithmType, PseudoCodeLine[]> = {
     { "step": null, "code": "}" }
   ],
   "Dijkstra": [
-    { "step": 1, "code": "// Coming soon" }
+    { "step": 1, "code": "void dijkstra(Graph g, Node start, Node end) {" },
+    { "step": 1, "code": "    dist[start] = 0; pq.add(start);" },
+    { "step": 2, "code": "    while (!pq.isEmpty()) {" },
+    { "step": 3, "code": "        Node curr = pq.poll();" },
+    { "step": 4, "code": "        if (curr == end) break; // FOUND" },
+    { "step": null, "code": "        for (Node neighbor : curr.neighbors) {" },
+    { "step": null, "code": "            int alt = dist[curr] + weight;" },
+    { "step": null, "code": "            if (alt < dist[neighbor]) {" },
+    { "step": 8, "code": "                dist[neighbor] = alt;" },
+    { "step": 8, "code": "                neighbor.previous = curr;" },
+    { "step": null, "code": "                pq.add(neighbor);" },
+    { "step": null, "code": "            }" },
+    { "step": null, "code": "        }" },
+    { "step": null, "code": "    }" },
+    { "step": null, "code": "}" }
   ],
   "A*": [
-    { "step": 1, "code": "// Coming soon" }
+    { "step": 1, "code": "void aStar(Graph g, Node start, Node end) {" },
+    { "step": 1, "code": "    openSet.add(start);" },
+    { "step": 2, "code": "    while (!openSet.isEmpty()) {" },
+    { "step": 3, "code": "        Node curr = openSet.poll();" },
+    { "step": 4, "code": "        if (curr == end) break; // FOUND" },
+    { "step": null, "code": "        for (Node neighbor : curr.neighbors) {" },
+    { "step": null, "code": "            int tentative_g = gScore[curr] + weight;" },
+    { "step": null, "code": "            if (tentative_g < gScore[neighbor]) {" },
+    { "step": null, "code": "                gScore[neighbor] = tentative_g;" },
+    { "step": null, "code": "                fScore[neighbor] = tentative_g + h(neighbor, end);" },
+    { "step": 11, "code": "                neighbor.previous = curr;" },
+    { "step": 11, "code": "                openSet.add(neighbor);" },
+    { "step": null, "code": "            }" },
+    { "step": null, "code": "        }" },
+    { "step": null, "code": "    }" },
+    { "step": null, "code": "}" }
   ]
 };
 
@@ -747,10 +833,31 @@ const pythonCode: Record<AlgorithmType, PseudoCodeLine[]> = {
     { "step": 5, "code": "    stack.append(valid_neighbors)" }
   ],
   "Dijkstra": [
-    { "step": 1, "code": "# Coming soon" }
+    { "step": 1, "code": "def dijkstra(graph, start, end):" },
+    { "step": 1, "code": "    dist[start] = 0; heapq.heappush(pq, (0, start))" },
+    { "step": 2, "code": "    while pq:" },
+    { "step": 3, "code": "        d, curr = heapq.heappop(pq)" },
+    { "step": 4, "code": "        if curr == end: break # FOUND" },
+    { "step": null, "code": "        for neighbor in curr.neighbors:" },
+    { "step": null, "code": "            alt = dist[curr] + weight" },
+    { "step": null, "code": "            if alt < dist[neighbor]:" },
+    { "step": 8, "code": "                dist[neighbor] = alt" },
+    { "step": 8, "code": "                neighbor.previous = curr" },
+    { "step": null, "code": "                heapq.heappush(pq, (alt, neighbor))" }
   ],
   "A*": [
-    { "step": 1, "code": "# Coming soon" }
+    { "step": 1, "code": "def aStar(graph, start, end):" },
+    { "step": 1, "code": "    heapq.heappush(openSet, (fScore[start], start))" },
+    { "step": 2, "code": "    while openSet:" },
+    { "step": 3, "code": "        f, curr = heapq.heappop(openSet)" },
+    { "step": 4, "code": "        if curr == end: break # FOUND" },
+    { "step": null, "code": "        for neighbor in curr.neighbors:" },
+    { "step": null, "code": "            tentative_g = gScore[curr] + weight" },
+    { "step": null, "code": "            if tentative_g < gScore[neighbor]:" },
+    { "step": null, "code": "                gScore[neighbor] = tentative_g" },
+    { "step": null, "code": "                fScore[neighbor] = tentative_g + h(neighbor, end)" },
+    { "step": 11, "code": "                neighbor.previous = curr" },
+    { "step": 11, "code": "                heapq.heappush(openSet, (fScore[neighbor], neighbor))" }
   ]
 };
 
