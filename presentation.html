@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <title>演算法視覺化遊樂場 - 專案簡報</title>
+  <!-- 載入 Reveal.js 核心 CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css">
+  <!-- 載入 Reveal.js Cyberpunk 風格主題與程式碼高亮 CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/black.min.css" id="theme">
+
+  <style>
+    /* === 自定義 Cyberpunk 霓虹風格樣式 === */
+    :root {
+      --r-background-color: #0a0a0f;
+      --r-main-font: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --r-heading-font: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --r-link-color: #00f0ff;
+      --r-selection-background-color: rgba(0, 240, 255, 0.3);
+      --r-selection-color: #ffffff;
+    }
+
+    .reveal {
+      background-color: #0a0a0f;
+      color: #e0e0e0;
+      font-family: var(--r-main-font);
+    }
+
+    .reveal h1,
+    .reveal h2,
+    .reveal h3,
+    .reveal h4 {
+      text-transform: none;
+      font-family: var(--r-heading-font);
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+    }
+
+    /* 霓虹藍色文字 */
+    .text-primary {
+      color: #00f0ff !important;
+      text-shadow: 0 0 10px #00f0ff88;
+    }
+
+    /* 霓虹紅色文字 */
+    .text-secondary {
+      color: #ff003c !important;
+      text-shadow: 0 0 10px #ff003c88;
+    }
+
+    /* 螢光綠色文字 */
+    .text-green {
+      color: #39ff14 !important;
+      text-shadow: 0 0 10px #39ff1488;
+    }
+
+    /* 霓虹紫色文字 */
+    .text-purple {
+      color: #b026ff !important;
+      text-shadow: 0 0 10px #b026ff88;
+    }
+
+    /* 簡報小卡片樣式 */
+    .tech-card {
+      background: rgba(21, 21, 32, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 20px !important;
+      margin: 10px !important;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      word-wrap: break-word;     /* 確保文字溢出時會自動換行 */
+      word-break: break-all;     /* 避免字串在邊界不換行 */
+    }
+
+    /* 控制面板示範 */
+    .control-hint {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.5em !important;
+      color: rgba(255, 255, 255, 0.3);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- Slide 1: 封面 -->
+      <section data-background-gradient="linear-gradient(to bottom, #0a0a0f, #151520)">
+        <h1 class="text-primary" style="font-size: 2.2em; margin-bottom: 20px;">演算法視覺化遊樂場</h1>
+        <h3 style="font-size: 1.1em; opacity: 0.8; letter-spacing: 4px;">視覺・聽覺・程式碼的三維學習體驗</h3>
+        <p style="font-size: 0.5em; opacity: 0.6; margin-top: 50px;">主講人：成大南工/資訊科 謝承翰</p>
+      </section>
+
+      <!-- Slide 2: 開發語言與工具 (技術棧介紹) -->
+      <section data-background-gradient="linear-gradient(to bottom, #0a0a0f, #151520)">
+        <h2 class="text-primary">🛠️ 開發語言與工具</h2>
+        <p style="font-size: 0.55em; opacity: 0.8; margin-bottom: 25px;">本專案使用現代前端開發技術棧與瀏覽器原生 API 進行建構：</p>
+        <div style="display: flex; justify-content: center; align-items: stretch; gap: 16px; margin-top: 20px;">
+          <!-- 核心語言與框架卡片 -->
+          <div class="tech-card" style="flex: 1; text-align: left; font-size: 0.5em;">
+            <h4 class="text-primary" style="font-size: 1.1em; margin-bottom: 10px;">💻 核心語言與框架</h4>
+            <ul style="line-height: 1.8; padding-left: 20px; margin: 0;">
+              <li><strong class="text-primary">TypeScript / JS</strong>：提供強型別防護與穩健的邏輯</li>
+              <li><strong class="text-primary">React 19</strong>：高效的組件化前端框架</li>
+              <li><strong class="text-primary">Vite 8</strong>：極速的前端建置與打包工具</li>
+            </ul>
+          </div>
+          <!-- 視覺與動畫設計卡片 -->
+          <div class="tech-card" style="flex: 1; text-align: left; font-size: 0.5em; border-color: rgba(57, 255, 20, 0.3);">
+            <h4 class="text-green" style="font-size: 1.1em; margin-bottom: 10px;">🎨 視覺與動畫設計</h4>
+            <ul style="line-height: 1.8; padding-left: 20px; margin: 0;">
+              <li><strong class="text-green">Tailwind CSS 4</strong>：快速建構 Cyberpunk 霓虹風格樣式</li>
+              <li><strong class="text-green">Framer Motion</strong>：平滑流暢的微互動動畫效果</li>
+              <li><strong class="text-green">Lucide React</strong>：科技感十足的向量圖標庫</li>
+            </ul>
+          </div>
+          <!-- 瀏覽器核心技術卡片 -->
+          <div class="tech-card" style="flex: 1; text-align: left; font-size: 0.5em; border-color: rgba(176, 38, 255, 0.3);">
+            <h4 class="text-purple" style="font-size: 1.1em; margin-bottom: 10px;">⚙️ 瀏覽器核心技術</h4>
+            <ul style="line-height: 1.8; padding-left: 20px; margin: 0;">
+              <li><strong class="text-purple">Web Workers</strong>：背景多執行緒運算，保證 UI 60FPS</li>
+              <li><strong class="text-purple">Web Audio API</strong>：即時合成數值對應的音頻回饋</li>
+              <li><strong class="text-purple">Canvas 2D</strong>：二維網格尋路畫布之高效繪圖</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 3: 專案痛點與解決方案 -->
+      <section>
+        <h2 class="text-secondary">💡 專案起因與痛點</h2>
+        <div style="display: flex; justify-content: center; align-items: stretch; gap: 24px; margin-top: 40px;">
+          <div class="tech-card" style="flex: 1; max-width: 450px;">
+            <h4 class="text-secondary" style="font-size: 0.8em; margin-bottom: 15px;">傳統學習的痛點</h4>
+            <ul style="font-size: 0.6em; line-height: 1.6;">
+              <li>演算法運行過程抽象</li>
+              <li>靜態程式碼生硬難懂</li>
+              <li>記憶體與指標變化難以追蹤</li>
+            </ul>
+          </div>
+          <div class="tech-card" style="flex: 1; max-width: 450px; border-color: rgba(0, 240, 255, 0.3);">
+            <h4 class="text-primary" style="font-size: 0.8em; margin-bottom: 15px;">三維視覺化方案</h4>
+            <ul style="font-size: 0.6em; line-height: 1.6;">
+              <li><strong class="text-primary">視覺</strong>：動態長條圖與 2D 尋路網格</li>
+              <li><strong class="text-green">聽覺</strong>：Web Audio 數值音頻映射</li>
+              <li><strong class="text-purple">同步</strong>：多語言虛擬碼即時高亮</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 4: 技術特點與效能優化 -->
+      <section>
+        <h2 class="text-primary">🛠️ 技術特點與效能優化</h2>
+        <div style="display: flex; justify-content: center; align-items: stretch; gap: 16px; margin-top: 30px;">
+          <div class="tech-card" style="flex: 1; text-align: left; font-size: 0.55em;">
+            <h4 class="text-primary" style="font-size: 1.1em; margin-bottom: 10px;">⚡ Web Workers</h4>
+            <p style="line-height: 1.6; margin: 0;">將排序與尋路演算法移至背景執行緒計算，計算完成後批次傳回主執行緒渲染播放，保證動畫播放維持 60 FPS，免除瀏覽器當死問題。</p>
+          </div>
+          <div class="tech-card" style="flex: 1; text-align: left; font-size: 0.55em; border-color: rgba(57, 255, 20, 0.3);">
+            <h4 class="text-green" style="font-size: 1.1em; margin-bottom: 10px;">🎵 Web Audio API</h4>
+            <p style="line-height: 1.6; margin: 0;">動態產生對應數值的聲波（頻率 120Hz-1200Hz），在進行交換與比較時給予聽覺回饋，並利用動態壓縮器 (DynamicsCompressor) 平滑音頻，避免爆音。</p>
+          </div>
+          <div class="tech-card" style="flex: 1; text-align: left; font-size: 0.55em; border-color: rgba(176, 38, 255, 0.3);">
+            <h4 class="text-purple" style="font-size: 1.1em; margin-bottom: 10px;">📱 GridCanvas 優化</h4>
+            <p style="line-height: 1.6; margin: 0;">在圖論模式塗抹障礙物時，直接修改 DOM class 而非等待 React State 重新渲染，解決大陣列時手勢塗抹造成的卡頓。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 5: UI 美學與版面設計 -->
+      <section>
+        <h2 class="text-green">🎨 UI 美學與版面配置</h2>
+        <div style="display: flex; justify-content: center; align-items: stretch; gap: 24px; margin-top: 40px;">
+          <div class="tech-card" style="flex: 1; max-width: 450px; border-color: rgba(57, 255, 20, 0.3);">
+            <h4 class="text-green" style="font-size: 0.8em; margin-bottom: 15px;">Cyberpunk 科技美學</h4>
+            <ul style="font-size: 0.6em; line-height: 1.6;">
+              <li>深色科技背景搭配霓虹發光</li>
+              <li>明確的色彩定義 (紅色/比較, 黃色/交換, 紫色/已走訪)</li>
+              <li>精緻的微互動動畫效果</li>
+            </ul>
+          </div>
+          <div class="tech-card" style="flex: 1; max-width: 450px; border-color: rgba(0, 240, 255, 0.3);">
+            <h4 class="text-primary" style="font-size: 0.8em; margin-bottom: 15px;">100vh 無捲軸版面</h4>
+            <ul style="font-size: 0.6em; line-height: 1.6;">
+              <li>鎖定視窗高度，徹底消除頁面捲軸</li>
+              <li>Flexbox 彈性縮放，高度自動調整</li>
+              <li>平板以上 md 斷點自動並排</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 6: 實際操作演示 (Live Demo) -->
+      <section data-background-gradient="linear-gradient(to bottom, #151520, #0a0a0f)">
+        <h2 class="text-purple">🎯 Live Demo 操作展示</h2>
+        <div style="font-size: 0.6em; text-align: left; margin: 30px auto; max-width: 800px; line-height: 1.8;">
+          <ol>
+            <li>
+              <strong class="text-primary">場景一：Quick Sort 排序與聽覺反饋</strong>
+              <br><span style="opacity: 0.7;">點擊「開始」展示柱子高亮與音調變換，運行中點選「暫停」與進度條拖曳。</span>
+            </li>
+            <li style="margin-top: 15px;">
+              <strong class="text-green">場景二：Binary Search 折半搜尋</strong>
+              <br><span style="opacity: 0.7;">輸入 Target=70，展示搜尋範圍每次折半與 index 指針變數追蹤。</span>
+            </li>
+            <li style="margin-top: 15px;">
+              <strong class="text-purple">場景三：A* 尋路與 2D 動態障礙物</strong>
+              <br><span style="opacity: 0.7;">在網格上直接塗抹障礙物牆壁，展示 0 延遲繪製，並執行 A* 尋路生成最短路徑。</span>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Slide 7: 結語與展望 -->
+      <section data-background-gradient="linear-gradient(to bottom, #0a0a0f, #ff003c15)">
+        <h2 class="text-primary">🚀 未來展望與 Q&A</h2>
+        <div style="display: flex; justify-content: center; align-items: center; gap: 40px; margin-top: 40px;">
+          <div style="flex: 1.2; text-align: left; font-size: 0.65em; line-height: 2.0; max-width: 500px;">
+            <p>🔧 支援自定義演算法程式碼上傳解析</p>
+            <p style="margin-top: 15px;">🧱 新增多種迷宮生成演算法（如遞迴分割法）</p>
+          </div>
+          <div class="tech-card" style="flex: 0.8; border-color: rgba(0, 240, 255, 0.4); text-align: center; padding: 25px !important; max-width: 300px;">
+            <h3 class="text-primary" style="font-size: 1.3em; margin: 0; text-shadow: 0 0 15px #00f0ff;">Q & A</h3>
+            <p style="font-size: 0.5em; opacity: 0.8; margin-top: 10px; margin-bottom: 0;">歡迎提問與交流</p>
+          </div>
+        </div>
+        <p class="text-secondary" style="font-size: 0.7em; font-weight: bold; margin-top: 50px; letter-spacing: 4px; text-align: center;">
+          感謝聆聽・敬請指教
+        </p>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- 載入 Reveal.js 核心 JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+  <script>
+    // 初始化 Reveal.js 簡報設定
+    Reveal.initialize({
+      hash: true,          // 支援 URL hash 紀錄當前投影片頁數
+      slideNumber: 'c/t',  // 顯示簡報頁數 (當前頁 / 總頁數)
+      controls: true,      // 顯示右下角控制按鈕
+      progress: true,      // 顯示底部進度條
+      center: true,        // 投影片內容居中
+      transition: 'slide'  // 設定換頁動畫為平移效果
+    });
+  </script>
+</body>
+
+</html>

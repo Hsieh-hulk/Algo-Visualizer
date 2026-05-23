@@ -10,11 +10,32 @@ interface GridCanvasProps {
   algorithm: AlgorithmType;
 }
 
-const complexities: Partial<Record<AlgorithmType, { time: string; space: string; desc: string }>> = {
-  'BFS': { time: 'O(V + E)', space: 'O(V)', desc: '廣度優先搜尋，像水波一樣向外擴散，保證在無權圖中找到最短路徑。' },
-  'DFS': { time: 'O(V + E)', space: 'O(V)', desc: '深度優先搜尋，沿著一條路徑深入到底，找不到才回溯。不保證最短路徑。' },
-  'Dijkstra': { time: 'O(E log V)', space: 'O(V)', desc: '找出單點到所有其他節點的最短路徑，適用於有非負權重的圖。' },
-  'A*': { time: 'O(E)', space: 'O(V)', desc: '結合貪婪最佳優先搜尋與 Dijkstra，利用啟發式函數(Heuristic)大幅減少搜尋空間。' },
+// 圖論尋路演算法複雜度、描述與生活應用的對照資料
+const complexities: Partial<Record<AlgorithmType, { time: string; space: string; desc: string; app: string }>> = {
+  'BFS': { 
+    time: 'O(V + E)', 
+    space: 'O(V)', 
+    desc: '廣度優先搜尋，像水波一樣向外擴散，保證在無權圖中找到最短路徑。',
+    app: '社交網路 (Facebook/LinkedIn) 二度人脈搜尋、網路爬蟲抓取。' 
+  },
+  'DFS': { 
+    time: 'O(V + E)', 
+    space: 'O(V)', 
+    desc: '深度優先搜尋，沿著一條路徑深入到底，找不到才回溯。不保證最短路徑。',
+    app: '迷宮路徑生成演算法、編譯器的程式碼相依性分析、棋類遊戲電腦模擬。' 
+  },
+  'Dijkstra': { 
+    time: 'O(E log V)', 
+    space: 'O(V)', 
+    desc: '找出單點到所有其他節點的最短路徑，適用於有非負權重的圖。',
+    app: '地圖導航軟體 (Google Maps) 路線規劃、電腦網路的 OSPF 路由協定。' 
+  },
+  'A*': { 
+    time: 'O(E)', 
+    space: 'O(V)', 
+    desc: '結合貪婪最佳優先搜尋與 Dijkstra，利用啟發式函數(Heuristic)大幅減少搜尋空間。',
+    app: '戰略遊戲 (英雄聯盟 LOL、星海爭霸) 角色點擊尋路、掃地機器人自主避障。' 
+  },
 };
 
 // 直接操作 DOM 修改特定格子的 CSS class，藉此在滑鼠塗抹牆壁時達到 0 延遲
@@ -312,9 +333,15 @@ export const GridCanvas = ({ grid, setGrid, isSorting, framesLength, algorithm }
           {algorithm}
           <Info className="w-4 h-4 text-textMain/40 group-hover:text-primary transition-colors" />
           
-          {/* Tooltip */}
-          <div className="absolute left-0 top-full mt-2 w-64 p-3 bg-panel/90 backdrop-blur-md border border-white/10 rounded-lg text-xs text-textMain/90 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 normal-case tracking-normal font-normal">
-            {complexities[algorithm]?.desc}
+          {/* 懸浮詳細資訊框 (Tooltip)：顯示演算法描述與生活實際應用 */}
+          <div className="absolute left-0 top-full mt-2 w-72 p-3.5 bg-panel/95 backdrop-blur-md border border-white/10 rounded-lg text-xs text-textMain/90 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 normal-case tracking-normal font-normal flex flex-col gap-2">
+            <p className="leading-relaxed">{complexities[algorithm]?.desc}</p>
+            {complexities[algorithm]?.app && (
+              <div className="border-t border-white/10 pt-2 mt-1">
+                <span className="text-primary font-bold">生活應用：</span>
+                <span className="text-textMain/80">{complexities[algorithm]?.app}</span>
+              </div>
+            )}
           </div>
         </h2>
         

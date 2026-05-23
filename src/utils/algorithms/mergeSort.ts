@@ -74,6 +74,8 @@ export const mergeSort = (initialArray: ArrayElement[]): Frame[] => {
       k++;
     }
 
+    // 紀錄複製右邊剩餘元素前的影格，對應虛擬碼的行號
+    pushFrame(15);
     // 複製右邊剩餘元素
     while (j < n2) {
       arr[k] = { ...R[j] };

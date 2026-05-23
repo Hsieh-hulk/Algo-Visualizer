@@ -4,6 +4,30 @@
 
 ---
 
+## [1.2.0] - 2026-05-23
+
+### 新增功能 (Added)
+- **簡報技術棧展示投影片**
+  - 修改 [presentation.html](file:///d:/Project/Vibe%20Codeing/Algo-Visualizer/presentation.html)：在第一頁封面之後，新增「Slide 2: 開發語言與工具」投影片。以 Cyberpunk 霓虹風格小卡片分類列出核心語言與框架、視覺與動畫設計、瀏覽器核心技術，作為簡報引言。
+  - 重整所有後續投影片的順序編號註解與標籤（Slide 3 至 Slide 7）。
+- **簡報問答集技術棧生活化解釋**
+  - 修改 [presentation_qa.md](file:///d:/Project/Vibe%20Codeing/Algo-Visualizer/presentation_qa.md)：新增「類別四：技術棧淺顯易懂介紹」，提供對評審或一般觀眾解釋專案中八大技術工具（TypeScript, React, Vite, Tailwind CSS, Framer Motion, Web Workers, Web Audio API, Canvas 2D）時的直覺生活化比喻。
+- **演算法生活實際應用資訊欄 (Tooltip)**
+  - 修改 [VisualizerCanvas.tsx](file:///d:/Project/Vibe%20Codeing/Algo-Visualizer/src/components/VisualizerCanvas.tsx) 與 [GridCanvas.tsx](file:///d:/Project/Vibe%20Codeing/Algo-Visualizer/src/components/GridCanvas.tsx)：為所有 14 個排序、搜尋與尋路演算法追加 `app`（生活實際應用）欄位，清楚列舉每個演算法在現實生活的 App、作業系統或硬體工具中的運用案例（例如 Git、掃地機器人、Google Maps、Facebook 推薦系統等）。
+  - 優化懸浮資訊提示框（Tooltip）版面：擴展寬度，新增橫向分割線，並以霓虹藍色（`text-primary`）高亮強調「生活應用」，提升畫面的層次感與教育意義。
+
+### 優化與規範 (Optimized)
+- **原始碼中文註解落實**：所有在此版本新增與修改的 HTML/TSX 程式碼皆遵循繁體中文註解規範，確保專案具備高可讀性與維護性。
+
+### 修正 (Fixed)
+- **演算法虛擬碼與高亮同步修正**
+  - 修正 [pseudocode.ts](file:///c:/Users/STUST/Desktop/Algo-Visualizer/src/utils/pseudocode.ts)：
+    - **Merge Sort (合併排序)**：補齊 C, C++, Java, Python 四種語言在 `merge` 函數中缺漏的暫存陣列分配、拷貝與剩餘元素複製邏輯。
+    - **Heap Sort (堆積排序)**：修正 C, C++, Java, Python 虛擬碼。補齊先前遺漏的建構最大堆積（Build Max Heap）迴圈，並將 `heapify` 重整時的大小參數從硬編碼 `n` 修正為 `i`（例如 `heapify(arr, i, 0)`），使其符合正確的堆積排序演算法邏輯。
+  - 修正 [mergeSort.ts](file:///c:/Users/STUST/Desktop/Algo-Visualizer/src/utils/algorithms/mergeSort.ts)：在右側剩餘元素拷貝前加入 `pushFrame(15)` 動畫影格，讓網頁上的程式碼高亮與動畫執行狀態精準同步。
+
+---
+
 ## [1.1.0] - 2026-05-21
 
 ### 調整與優化 (Changed & Optimized)
